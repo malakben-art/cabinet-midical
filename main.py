@@ -33,6 +33,7 @@ class App:
  8. Lister les rendez-vous
  9. Changer le statut d'un rendez-vous (annuler, confirmer...)
 10. Statistiques par docteur
+11. Modifier un client
  0. Quitter
 ==================================================="""
 
@@ -69,6 +70,30 @@ class App:
         id_client = int(input("Id du client a supprimer : "))
         self.clients.supprimer(id_client)
         print("Client supprime.")
+
+    def modifier_client(self):
+        self.lister_clients()
+        id_client = int(input("Id du client a modifier : "))
+        c = self.clients.trouver(id_client)
+        if c is None:
+            print("Client introuvable.")
+            return
+        print("Laisse vide pour garder la valeur actuelle.")
+        nom = input(f"Nom [{c.nom}] : ").strip()
+        prenom = input(f"Prenom [{c.prenom}] : ").strip()
+        tel = input(f"Telephone [{c.telephone or '-'}] : ").strip()
+        email = input(f"Email [{c.email or '-'}] : ").strip()
+        naiss = input("Date de naissance (AAAA-MM-JJ) : ").strip()
+
+        c.nom = nom or c.nom
+        c.prenom = prenom or c.prenom
+        c.telephone = tel or c.telephone
+        c.email = email or c.email
+        if naiss:
+            c.date_naissance = datetime.strptime(naiss, "%Y-%m-%d").date()
+
+        self.clients.modifier(c)
+        print("Client modifie.")
 
     def lister_docteurs(self):
         for d in self.docteurs.lister():
@@ -131,6 +156,7 @@ class App:
             "5": self.lister_services, "6": self.voir_disponibilites,
             "7": self.prendre_rdv, "8": self.lister_rdv,
             "9": self.changer_statut, "10": self.statistiques,
+            "11": self.modifier_client,
         }
         while True:
             print(self.MENU)
