@@ -34,7 +34,8 @@ class App:
  9. Changer le statut d'un rendez-vous (annuler, confirmer...)
 10. Statistiques par docteur
 11. Modifier un client
-12. Ajouter un service
+12. Ajouter un docteur
+13. Ajouter un service
  0. Quitter
 ==================================================="""
 
@@ -99,6 +100,35 @@ class App:
     def lister_docteurs(self):
         for d in self.docteurs.lister():
             print(d)
+               
+    def ajouter_docteur(self):
+        nom = input("Nom : ").strip()
+        prenom = input("Prenom : ").strip()
+        specialite = input("Specialite : ").strip()
+        if not nom or not prenom or not specialite:
+            print("Nom, prenom et specialite sont obligatoires.")
+            return
+        tel = input("Telephone : ").strip()
+        d = self.docteurs.ajouter(Docteur(nom, prenom, specialite, tel))
+        print(f"Docteur ajoute avec l'id {d.id_docteur}.")
+
+    def ajouter_service(self):
+        self.lister_docteurs()
+        id_docteur = int(input("Id du docteur qui assure le service : "))
+        if self.docteurs.trouver(id_docteur) is None:
+            print("Docteur introuvable.")
+            return
+        nom = input("Nom du service : ").strip()
+        if not nom:
+            print("Le nom du service est obligatoire.")
+            return
+        duree = int(input("Duree (minutes) : "))
+        prix = float(input("Prix (DH) : "))
+        if duree <= 0 or prix < 0:
+            print("La duree doit etre > 0 et le prix >= 0.")
+            return
+        s = self.services.ajouter(Service(nom, duree, prix, id_docteur))
+        print(f"Service ajoute avec l'id {s.id_service}.")
 
     def lister_services(self):
         for s in self.services.lister_details():
@@ -175,7 +205,8 @@ class App:
             "5": self.lister_services, "6": self.voir_disponibilites,
             "7": self.prendre_rdv, "8": self.lister_rdv,
             "9": self.changer_statut, "10": self.statistiques,
-            "11": self.modifier_client,"12": self.ajouter_service,
+            "11": self.modifier_client,"12": self.ajouter_docteur,
+            "13": self.ajouter_service,
         }
         while True:
             print(self.MENU)
