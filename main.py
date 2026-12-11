@@ -9,7 +9,7 @@ import mysql.connector
 from database import Database
 from dao import (ClientDAO, DocteurDAO, ServiceDAO, DisponibiliteDAO,
                  RendezVousDAO, RendezVousError)
-from models import Client, RendezVous, STATUTS, fmt_time
+from models import Client, Docteur, Service, RendezVous, STATUTS, fmt_time
 
 
 def lire_date(message):
@@ -34,6 +34,7 @@ class App:
  9. Changer le statut d'un rendez-vous (annuler, confirmer...)
 10. Statistiques par docteur
 11. Modifier un client
+12. Ajouter un service
  0. Quitter
 ==================================================="""
 
@@ -103,6 +104,24 @@ class App:
         for s in self.services.lister_details():
             print(f"[{s['id_service']}] {s['nom_service']} | {s['duree_minutes']} min | "
                   f"{s['prix']} DH | {s['docteur']}")
+            
+    def ajouter_service(self):
+        self.lister_docteurs()
+        id_docteur = int(input("Id du docteur qui assure le service : "))
+        if self.docteurs.trouver(id_docteur) is None:
+            print("Docteur introuvable.")
+            return
+        nom = input("Nom du service : ").strip()
+        if not nom:
+            print("Le nom du service est obligatoire.")
+            return
+        duree = int(input("Duree (minutes) : "))
+        prix = float(input("Prix (DH) : "))
+        if duree <= 0 or prix < 0:
+            print("La duree doit etre > 0 et le prix >= 0.")
+            return
+        s = self.services.ajouter(Service(nom, duree, prix, id_docteur))
+        print(f"Service ajoute avec l'id {s.id_service}.")
 
     def voir_disponibilites(self):
         self.lister_docteurs()
@@ -156,7 +175,7 @@ class App:
             "5": self.lister_services, "6": self.voir_disponibilites,
             "7": self.prendre_rdv, "8": self.lister_rdv,
             "9": self.changer_statut, "10": self.statistiques,
-            "11": self.modifier_client,
+            "11": self.modifier_client,"12": self.ajouter_service,
         }
         while True:
             print(self.MENU)
