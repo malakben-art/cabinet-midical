@@ -9,7 +9,8 @@ import mysql.connector
 from database import Database
 from dao import (ClientDAO, DocteurDAO, ServiceDAO, DisponibiliteDAO,
                  RendezVousDAO, RendezVousError)
-from models import Client, Docteur, Service, RendezVous, STATUTS, fmt_time
+from models import (Client, Docteur, Service, Disponibilite, RendezVous,
+                    JOURS, STATUTS, fmt_time)
 
 
 def lire_date(message):
@@ -36,6 +37,7 @@ class App:
 11. Modifier un client
 12. Ajouter un docteur
 13. Ajouter un service
+14. Ajouter une disponibilite
  0. Quitter
 ==================================================="""
 
@@ -69,7 +71,16 @@ class App:
             print(c)
 
     def supprimer_client(self):
+        self.lister_clients()
         id_client = int(input("Id du client a supprimer : "))
+        c = self.clients.trouver(id_client)
+        if c is None:
+            print("Client introuvable.")
+            return
+        rep = input(f"Supprimer {c.nom} {c.prenom} et tous ses rendez-vous ? (o/n) : ")
+        if rep.strip().lower() != "o":
+            print("Suppression annulee.")
+            return
         self.clients.supprimer(id_client)
         print("Client supprime.")
 
@@ -153,6 +164,26 @@ class App:
         s = self.services.ajouter(Service(nom, duree, prix, id_docteur))
         print(f"Service ajoute avec l'id {s.id_service}.")
 
+    def ajouter_disponibilite(self):
+        self.lister_docteurs()
+        id_docteur = int(input("Id du docteur : "))
+        if self.docteurs.trouver(id_docteur) is None:
+            print("Docteur introuvable.")
+            return
+        for i, j in enumerate(JOURS, start=1):
+            print(f" {i}. {j}")
+        num = int(input("Numero du jour : "))
+        if not 1 <= num <= 7:
+            print("Jour invalide (1 a 7).")
+            return
+        debut = lire_heure("Heure de debut (HH:MM) : ")
+        fin = lire_heure("Heure de fin (HH:MM) : ")
+        if fin <= debut:
+            print("L'heure de fin doit etre apres l'heure de debut.")
+            return
+        d = self.dispos.ajouter(Disponibilite(JOURS[num - 1], debut, fin, id_docteur))
+        print(f"Disponibilite ajoutee avec l'id {d.id_dispo}.")
+
     def voir_disponibilites(self):
         self.lister_docteurs()
         id_docteur = int(input("Id du docteur : "))
@@ -182,8 +213,7 @@ class App:
             print(f"#{r['id_rdv']} | {r['date_rdv']} "
                   f"{fmt_time(r['heure_debut'])}-{fmt_time(r['heure_fin'])} | "
                   f"{r['statut']:<10} | {r['client']} | {r['docteur']} | "
-                  f"{r['nom_service']} ({r['prix']} DH)")
-
+                  f"{r['nom_service']} ({r['prix']} DH) | {r['motif'] or '-'}")
     def changer_statut(self):
         self.lister_rdv()
         id_rdv = int(input("Id du rendez-vous : "))
@@ -206,7 +236,7 @@ class App:
             "7": self.prendre_rdv, "8": self.lister_rdv,
             "9": self.changer_statut, "10": self.statistiques,
             "11": self.modifier_client,"12": self.ajouter_docteur,
-            "13": self.ajouter_service,
+            "13": self.ajouter_service,"14": self.ajouter_disponibilite,
         }
         while True:
             print(self.MENU)
