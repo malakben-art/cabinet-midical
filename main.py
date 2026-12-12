@@ -145,24 +145,6 @@ class App:
         for s in self.services.lister_details():
             print(f"[{s['id_service']}] {s['nom_service']} | {s['duree_minutes']} min | "
                   f"{s['prix']} DH | {s['docteur']}")
-            
-    def ajouter_service(self):
-        self.lister_docteurs()
-        id_docteur = int(input("Id du docteur qui assure le service : "))
-        if self.docteurs.trouver(id_docteur) is None:
-            print("Docteur introuvable.")
-            return
-        nom = input("Nom du service : ").strip()
-        if not nom:
-            print("Le nom du service est obligatoire.")
-            return
-        duree = int(input("Duree (minutes) : "))
-        prix = float(input("Prix (DH) : "))
-        if duree <= 0 or prix < 0:
-            print("La duree doit etre > 0 et le prix >= 0.")
-            return
-        s = self.services.ajouter(Service(nom, duree, prix, id_docteur))
-        print(f"Service ajoute avec l'id {s.id_service}.")
 
     def ajouter_disponibilite(self):
         self.lister_docteurs()

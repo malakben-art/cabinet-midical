@@ -32,6 +32,7 @@ class Database:
         cur = self.conn.cursor()
         try:
             cur.execute(sql, params or ())
+            self.conn.commit()
             return cur.lastrowid
         finally:
             cur.close()

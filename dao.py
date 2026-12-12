@@ -146,7 +146,7 @@ class RendezVousDAO:
         service = self.service_dao.trouver(rdv.id_service)
         if service is None:
             raise RendezVousError("Service introuvable.")
-        if rdv.date_rdv < date.today():
+        if datetime.combine(rdv.date_rdv, rdv.heure_debut) < datetime.now():
             raise RendezVousError("La date est dans le passe.")
 
         
