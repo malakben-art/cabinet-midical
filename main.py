@@ -57,9 +57,18 @@ class App:
             print("Le nom et le prenom sont obligatoires.")
             return
         tel = input("Telephone : ").strip()
+        if tel and not tel.isdigit():
+            print("Telephone invalide (chiffres seulement).")
+            return
         email = input("Email : ").strip()
+        if email and "@" not in email:
+            print("Email invalide.")
+            return
         naiss = input("Date de naissance (AAAA-MM-JJ, vide = aucune) : ").strip()
         date_naiss = datetime.strptime(naiss, "%Y-%m-%d").date() if naiss else None
+        if date_naiss and date_naiss > datetime.now().date():
+            print("La date de naissance ne peut pas etre dans le futur.")
+            return
         c = self.clients.ajouter(Client(nom, prenom, tel, email, date_naiss))
         print(f"Client ajoute avec l'id {c.id_client}.")
 
